@@ -1,6 +1,7 @@
 // Chaque question : q (énoncé), c (choix), a (index de la bonne réponse), e (explication)
 const QUIZZES = {
   access: {
+    module: "Bureautique (Excel & Access)",
     title: "Les bases de données avec Access",
     icon: "🗄️",
     questions: [
@@ -29,6 +30,7 @@ const QUIZZES = {
     ]
   },
   tcd: {
+    module: "Bureautique (Excel & Access)",
     title: "Les Tableaux Croisés Dynamiques",
     icon: "📊",
     questions: [
@@ -55,6 +57,7 @@ const QUIZZES = {
     ]
   },
   excel: {
+    module: "Bureautique (Excel & Access)",
     title: "Excel : les fondamentaux",
     icon: "📗",
     questions: [
@@ -85,6 +88,7 @@ const QUIZZES = {
     ]
   },
   vba: {
+    module: "Bureautique (Excel & Access)",
     title: "Introduction à Excel VBA",
     icon: "💻",
     questions: [

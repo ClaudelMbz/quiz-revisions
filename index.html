@@ -3,25 +3,32 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quiz – Révisions bureautique</title>
+<title>Quiz de révision</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main class="wrap">
   <h1>Quiz de révision</h1>
-  <p class="sub">4 QCM, un par cours. Les questions et les réponses sont mélangées à chaque essai.</p>
-  <div id="list" class="grid"></div>
+  <p class="sub">Un QCM par cours, classés par module. Les questions et les réponses sont mélangées à chaque essai.</p>
+  <div id="list"></div>
 </main>
 <script src="data.js"></script>
+<script src="data-m1.js"></script>
 <script>
   const list = document.getElementById('list');
-  for (const [id, z] of Object.entries(QUIZZES)) {
-    const best = localStorage.getItem('best_' + id);
-    const a = document.createElement('a');
-    a.className = 'card'; a.href = 'quiz.html?q=' + id;
-    a.innerHTML = `<span class="ico">${z.icon}</span><strong>${z.title}</strong>
-      <span class="meta">${z.questions.length} questions${best ? ' · meilleur score : ' + best : ''}</span>`;
-    list.appendChild(a);
+  const groups = {};
+  for (const [id, z] of Object.entries(QUIZZES)) (groups[z.module || 'Autres'] ||= []).push([id, z]);
+  for (const mod of Object.keys(groups).sort((a, b) => a.startsWith('Module') ? (b.startsWith('Module') ? a.localeCompare(b) : -1) : 1)) {
+    const h = document.createElement('h2'); h.className = 'mod'; h.textContent = mod; list.appendChild(h);
+    const grid = document.createElement('div'); grid.className = 'grid'; list.appendChild(grid);
+    for (const [id, z] of groups[mod]) {
+      const best = localStorage.getItem('best_' + id);
+      const a = document.createElement('a');
+      a.className = 'card'; a.href = 'quiz.html?q=' + id;
+      a.innerHTML = `<span class="ico">${z.icon}</span><strong>${z.title}</strong>
+        <span class="meta">${z.questions.length} questions${best ? ' · meilleur score : ' + best : ''}</span>`;
+      grid.appendChild(a);
+    }
   }
 </script>
 </body>
