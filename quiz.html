@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wrap">
+  <a href="index.html" class="back">← Tous les quiz</a>
+  <h1 id="title"></h1>
+  <div id="bar" class="bar"><div id="fill"></div></div>
+  <section id="box"></section>
+</main>
+<script src="data.js"></script>
+<script>
+const id = new URLSearchParams(location.search).get('q');
+const quiz = QUIZZES[id] || QUIZZES.access;
+document.getElementById('title').textContent = quiz.icon + ' ' + quiz.title;
+document.title = 'Quiz – ' + quiz.title;
+const box = document.getElementById('box'), fill = document.getElementById('fill');
+let qs, i, score, errors;
+const shuffle = a => { a = a.slice(); for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; };
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+function start() {
+  qs = shuffle(quiz.questions).map(q => {
+    const order = shuffle(q.c.map((_, k) => k));
+    return { q: q.q, c: order.map(k => q.c[k]), a: order.indexOf(q.a), e: q.e };
+  });
+  i = 0; score = 0; errors = []; show();
+}
+function show() {
+  fill.style.width = (i / qs.length * 100) + '%';
+  const q = qs[i];
+  box.innerHTML = `<p class="count">Question ${i + 1} / ${qs.length} · Score : ${score}</p>
+    <h2>${esc(q.q)}</h2>
+    <div class="choices">${q.c.map((c, k) => `<button class="choice" data-k="${k}"><b>${'ABCD'[k]}</b> ${esc(c)}</button>`).join('')}</div>
+    <div id="fb"></div>`;
+  box.querySelectorAll('.choice').forEach(b => b.onclick = () => answer(+b.dataset.k));
+}
+function answer(k) {
+  const q = qs[i], btns = box.querySelectorAll('.choice');
+  btns.forEach(b => b.disabled = true);
+  btns[q.a].classList.add('ok');
+  const good = k === q.a;
+  if (good) score++; else { btns[k].classList.add('ko'); errors.push(q); }
+  document.getElementById('fb').innerHTML = `<div class="fb ${good ? 'g' : 'b'}">${good ? '✅ Bonne réponse !' : '❌ Mauvaise réponse. Réponse : ' + esc(q.c[q.a])}<br><small>${esc(q.e)}</small></div>
+    <button class="next">${i + 1 < qs.length ? 'Question suivante →' : 'Voir mon résultat'}</button>`;
+  box.querySelector('.next').onclick = () => { i++; i < qs.length ? show() : end(); };
+}
+function end() {
+  fill.style.width = '100%';
+  const pct = Math.round(score / qs.length * 100);
+  const key = 'best_' + id, prev = parseInt(localStorage.getItem(key)) || 0;
+  if (pct > prev) localStorage.setItem(key, pct + ' %');
+  const msg = pct >= 80 ? 'Excellent ! 🎉' : pct >= 50 ? 'Pas mal, encore un effort 💪' : 'À revoir, recommence ! 📚';
+  box.innerHTML = `<div class="result"><p class="big">${score} / ${qs.length}</p><p>${pct} % — ${msg}</p>
+    <button class="next" id="again">🔄 Recommencer</button> <a class="btn2" href="index.html">Autre quiz</a></div>
+    ${errors.length ? '<h3>À revoir</h3>' + errors.map(q => `<div class="rev"><b>${esc(q.q)}</b><br>✔ ${esc(q.c[q.a])}<br><small>${esc(q.e)}</small></div>`).join('') : ''}`;
+  document.getElementById('again').onclick = start;
+}
+start();
+</script>
+</body>
+</html>
